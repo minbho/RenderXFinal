@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/catalog.css">
+    <script src="js/common.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/catalog.js" defer></script>
+    <title>RenderX - онлайн магазин видеокарт | Каталог</title>
+</head>
+<body>
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="logo">RenderX</a>
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="catalog.html" class="nav-link active">Каталог</a></li>
+                <li><a href="collaboration.html" class="nav-link">Сотрудничество</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Включить светлую тему">☀</button>
+            <button type="button" class="burger" aria-label="Меню" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="catalog">
+      <div class="container">
+        <div class="catalog-head">
+          <h1 class="catalog-title">Каталог <span>видеокарт</span></h1>
+          <p class="catalog-subtitle">Выберите видеокарту для игр, монтажа и 3D-рендера</p>
+        </div>
+
+        <div class="catalog-toolbar">
+          <input type="search" id="search" class="search" placeholder="Поиск по названию, например RTX" aria-label="Поиск видеокарты">
+
+          <div class="filters" aria-label="Фильтр по бренду">
+            <button type="button" class="filter-btn active" data-brand-filter="all">Все</button>
+            <button type="button" class="filter-btn" data-brand-filter="NVIDIA">NVIDIA</button>
+            <button type="button" class="filter-btn" data-brand-filter="AMD">AMD</button>
+            <button type="button" class="filter-btn" data-brand-filter="Intel">Intel</button>
+          </div>
+
+        </div>
+
+        <!-- Карточки создаёт js/catalog.js из массива в js/data.js -->
+        <div class="cards" id="cards"></div>
+        <p class="cards-empty" id="cards-empty" hidden>Ничего не найдено. Попробуйте изменить запрос или фильтр.</p>
+      </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div class="footer-col">
+            <h4 class="footer-title">Страницы</h4>
+            <a href="collaboration.html">Сотрудничество</a>
+        </div>
+        <div class="footer-col" id="contact">
+            <h4 class="footer-title">Контакты</h4>
+            <a href="tel:+77070000000">+7 707 000 00 00</a>
+            <a href="mailto:hello@renderx.kz">hello@renderx.kz</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
