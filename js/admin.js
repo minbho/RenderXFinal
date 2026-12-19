@@ -64,6 +64,9 @@ function productRow(item) {
   row.className = "product";
   const image = document.createElement("img");
   image.alt = "";
+  image.addEventListener("error", () => {
+    image.src = "img/clb-hero.svg";
+  }, { once: true });
   image.src = item.image;
   image.referrerPolicy = "no-referrer";
   const info = document.createElement("div");

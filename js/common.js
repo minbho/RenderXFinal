@@ -2,42 +2,38 @@ const burger = document.querySelector(".burger");
 const nav = document.querySelector(".nav");
 const themeButton = document.querySelector("#theme-toggle");
 
-// бургер-меню
-burger.addEventListener("click", () => {
-  nav.classList.toggle("open");
-  burger.classList.toggle("active");
+function setMenu(open) {
+  nav.classList.toggle("open", open);
+  burger.classList.toggle("active", open);
+  burger.setAttribute("aria-expanded", String(open));
+}
+
+burger.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+
+for (const link of nav.querySelectorAll("a")) {
+  link.addEventListener("click", () => setMenu(false));
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && nav.classList.contains("open")) {
+    setMenu(false);
+    burger.focus();
+  }
 });
 
-const links = document.querySelectorAll(".nav-link");
-for (let i = 0; i < links.length; i++) {
-  links[i].addEventListener("click", () => {
-    nav.classList.remove("open");
-    burger.classList.remove("active");
-  });
-}
+window.matchMedia("(min-width: 768px)").addEventListener("change", () => setMenu(false));
 
-// смена темы
 function setTheme(theme) {
-  if (theme === "light") {
-    document.body.classList.add("light");
-    themeButton.textContent = "☾";
-  } else {
-    document.body.classList.remove("light");
-    themeButton.textContent = "☀";
-  }
+  const light = theme === "light";
+  document.body.classList.toggle("light", light);
+  themeButton.textContent = light ? "☾" : "☀";
+  themeButton.setAttribute("aria-label", light ? "Включить тёмную тему" : "Включить светлую тему");
 }
 
-let savedTheme = localStorage.getItem("theme");
-if (savedTheme === null) {
-  savedTheme = "dark";
-}
-setTheme(savedTheme);
+setTheme(localStorage.getItem("theme") || "dark");
 
 themeButton.addEventListener("click", () => {
-  let newTheme = "light";
-  if (document.body.classList.contains("light")) {
-    newTheme = "dark";
-  }
-  setTheme(newTheme);
-  localStorage.setItem("theme", newTheme);
+  const theme = document.body.classList.contains("light") ? "dark" : "light";
+  setTheme(theme);
+  localStorage.setItem("theme", theme);
 });

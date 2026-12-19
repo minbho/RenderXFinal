@@ -16,6 +16,9 @@ function createCard(item) {
 
   const img = document.createElement("img");
   img.className = "card-img";
+  img.addEventListener("error", () => {
+    img.src = "img/clb-hero.svg";
+  }, { once: true });
   img.src = item.image;
   img.alt = "Видеокарта " + item.name;
 

@@ -1,3 +1,4 @@
+const fs = require("node:fs/promises");
 const express = require("express");
 const path = require("node:path");
 
@@ -49,6 +50,9 @@ app.use((error, req, res, next) => {
   if (error.status === 413) {
     return res.status(413).json({ error: "Слишком большой запрос." });
   }
+  if (error.status === 415) {
+    return res.status(415).json({ error: "Используйте JSON в кодировке UTF-8." });
+  }
   next(error);
 });
 
@@ -86,6 +90,13 @@ app.post("/api/products", async (req, res) => {
   const webImage = /^https?:\/\//i.test(image) && URL.canParse(image);
   if (!localImage && !webImage) {
     return res.status(400).json({ error: "Укажите путь img/... или ссылку на изображение." });
+  }
+  if (localImage) {
+    const file = path.join(__dirname, "img", path.basename(image));
+    const info = await fs.stat(file).catch(() => null);
+    if (!info?.isFile()) {
+      return res.status(400).json({ error: "Изображение не найдено в папке img." });
+    }
   }
   if (!isPositiveInteger(price) || !isPositiveInteger(power)) {
     return res.status(400).json({ error: "Цена и мощность должны быть положительными целыми числами." });
@@ -147,7 +158,7 @@ app.post("/api/applications", async (req, res) => {
 
   const fields = ["company", "name", "phone", "email", "type", "volume", "message"];
   for (const field of fields) {
-    if (data[field] !== undefined && typeof data[field] !== "string") {
+    if (data[field] !== undefined && (typeof data[field] !== "string" || data[field].includes("\0"))) {
       return res.status(400).json({ error: "Поля заявки должны быть строками." });
     }
   }
