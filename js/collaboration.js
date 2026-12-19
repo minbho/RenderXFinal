@@ -40,14 +40,11 @@ function validateForm() {
     clearError(userName);
   }
 
-  let phoneValue = phone.value
-  if (phoneValue === "") {
+  const phoneValue = phone.value.replace(/[\s()-]/g, "");
+  if (!phoneValue) {
     showError(phone, "Пожалуйста, введите телефон.");
     ok = false;
-  } else if (
-    !(phoneValue.startsWith("+7") && phoneValue.length === 12) &&
-    !(phoneValue.startsWith("8") && phoneValue.length === 11)
-  ) {
+  } else if (!/^(?:\+7|8)\d{10}$/.test(phoneValue)) {
     showError(phone, "Введите телефон как +7 700 000 00 00.");
     ok = false;
   } else {
@@ -55,7 +52,7 @@ function validateForm() {
   }
 
   const emailValue = email.value.trim();
-  if (emailValue !== "" && (!emailValue.includes("@") || !emailValue.includes("."))) {
+  if (emailValue !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
     showError(email, "Введите email вида name@mail.kz.");
     ok = false;
   } else {
@@ -73,19 +70,54 @@ function validateForm() {
 }
 
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  success.hidden = true;
+const submitButton = form.querySelector('button[type="submit"]');
+const submitError = document.createElement("p");
+submitError.className = "clb-error";
+submitError.setAttribute("role", "alert");
+success.before(submitError);
 
-  if (validateForm()) {
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (submitButton.disabled) return;
+
+  success.hidden = true;
+  submitError.textContent = "";
+  if (!validateForm()) return;
+
+  const application = Object.fromEntries(new FormData(form));
+  const originalText = submitButton.textContent;
+  form.inert = true;
+  submitButton.disabled = true;
+  submitButton.textContent = "Отправляем…";
+
+  try {
+    const response = await fetch("/api/applications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(application),
+      signal: AbortSignal.timeout(15000)
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      submitError.textContent = result.error || "Не удалось отправить заявку.";
+      return;
+    }
+
     form.reset();
     updateCounter();
     success.hidden = false;
+  } catch (error) {
+    submitError.textContent = "Не удалось подтвердить отправку. Проверьте соединение с сервером.";
+  } finally {
+    form.inert = false;
+    submitButton.disabled = false;
+    submitButton.textContent = originalText;
   }
 });
 
 
 form.addEventListener("input", (event) => {
+  submitError.textContent = "";
   if (event.target.id !== "message" && event.target.id !== "volume") {
     clearError(event.target);
   }
