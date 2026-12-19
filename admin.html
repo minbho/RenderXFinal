@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="js/common.js" defer></script>
+    <script src="js/admin.js" defer></script>
+    <title>Панель управления | RenderX</title>
+</head>
+<body>
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="logo">RenderX</a>
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="catalog.html" class="nav-link">Каталог</a></li>
+                <li><a href="collaboration.html" class="nav-link">Сотрудничество</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Включить светлую тему">☀</button>
+            <button type="button" class="burger" aria-label="Меню" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+  <h1>Панель управления</h1>
+  <section class="panel">
+    <div class="bar">
+      <h2>Заявки <span id="total"></span></h2>
+      <button id="refresh" type="button">Обновить</button>
+    </div>
+    <div id="applications" aria-live="polite"></div>
+  </section>
+  <div class="workspace">
+    <section class="panel">
+      <h2>Добавить видеокарту</h2>
+      <form id="product-form">
+        <label>Модель<input name="name" placeholder="GeForce RTX 4060" required maxlength="150"></label>
+        <div class="pair">
+          <label>Бренд<select name="brand"><option>NVIDIA</option><option>AMD</option><option>Intel</option></select></label>
+          <label>Цена, ₸<input name="price" type="number" min="1" max="2147483647" required></label>
+          <label>Память<input name="memory" placeholder="8 ГБ GDDR6" maxlength="60" required></label>
+          <label>Мощность, Вт<input name="power" type="number" min="1" max="2147483647" required></label>
+        </div>
+        <label>Назначение<textarea name="purpose" rows="2" placeholder="Для игр в Full HD" required></textarea></label>
+        <label>Изображение<input name="image" list="images" placeholder="Путь img/… или URL" required></label>
+        <datalist id="images"></datalist>
+        <button type="submit">Добавить в каталог</button>
+      </form>
+      <div id="feedback" role="status"></div>
+    </section>
+    <section class="panel">
+      <h2>Видеокарты <span id="count"></span></h2>
+      <div id="products"></div>
+      <div id="notice" role="status"></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

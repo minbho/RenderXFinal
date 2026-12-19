@@ -14,6 +14,10 @@ app.get(["/", "/index.html", "/catalog.html"], (req, res) => {
   res.sendFile(path.join(__dirname, "catalog.html"));
 });
 
+app.get("/admin.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "admin.html"));
+});
+
 app.get("/collaboration.html", (req, res) => {
   res.sendFile(path.join(__dirname, "collaboration.html"));
 });

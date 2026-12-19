@@ -1,0 +1,69 @@
+main {
+  --panel: #1f1f1f;
+  --line: #393939;
+  --field: #151515;
+  --muted: #bac3c8;
+  --accent: #61df61;
+  --danger: #ff9090;
+  padding: 40px 0 72px;
+}
+.light main {
+  --panel: white;
+  --line: #d6dfe0;
+  --field: #f5f7f7;
+  --muted: #495961;
+  --accent: #137313;
+  --danger: #b42121;
+}
+h1 { font-size: clamp(1.35rem, 3vw, 2rem); margin-bottom: 24px; }
+h2 { font-size: 1.1rem; }
+h2 span { color: var(--accent); margin-left: 6px; }
+.panel {
+  min-width: 0;
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.workspace, .pair { display: grid; gap: 20px; }
+.workspace { grid-template-columns: 2fr 3fr; align-items: start; margin-top: 20px; }
+.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bar, .product { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+form { display: grid; gap: 14px; margin-top: 20px; }
+label, small { display: block; min-width: 0; font-size: .875rem; color: var(--muted); }
+input, select, textarea, main button {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: inherit;
+  background: var(--field);
+  padding: 10px 12px;
+  font: inherit;
+}
+input, select, textarea { display: block; width: 100%; font-size: 1rem; margin-top: 4px; resize: vertical; }
+main :focus-visible { outline: 2px solid var(--accent); }
+main button { cursor: pointer; font-size: .875rem; font-weight: 700; }
+main button:hover { border-color: currentColor; }
+main button:disabled { opacity: .6; cursor: wait; }
+form button { background: limegreen; color: #101910; font-size: 1rem; }
+.product button, main .error { color: var(--danger); }
+[role="status"]:not(:empty) { margin-top: 12px; color: var(--accent); }
+main [role="status"].error { color: var(--danger); }
+#applications, #products { margin-top: 14px; overflow: auto; max-height: 32rem; }
+#applications { max-height: 19rem; }
+details, .product { border-top: 1px solid var(--line); padding: 14px 0; }
+summary { cursor: pointer; font-weight: bold; }
+details div { margin-top: 8px; white-space: pre-wrap; }
+.product div { flex: 1; min-width: 0; }
+.product img { width: 72px; height: 54px; object-fit: contain; }
+@media (max-width: 1024px) {
+  .workspace { grid-template-columns: 1fr 1.2fr; gap: 14px; }
+  .panel { padding: 16px; }
+  .product img { display: none; }
+}
+@media (max-width: 767px) {
+  .workspace { grid-template-columns: 1fr; }
+  main { padding-top: 22px; }
+  .product, .bar { gap: 8px; flex-wrap: wrap; }
+  main button { padding: 10px; }
+}
