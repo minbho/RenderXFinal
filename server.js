@@ -30,6 +30,75 @@ app.get("/api/products", async (req, res) => {
   }
 });
 
+const businessTypes = [
+  "Компьютерный клуб", "Студия 3D и монтажа", "Сборщик ПК", "IT-компания", "Другое"
+];
+const monthlyVolumes = [
+  "5–9 видеокарт", "10–19 видеокарт", "20–34 видеокарты", "35–49 видеокарт", "50 и больше"
+];
+
+app.use(express.json());
+app.use((error, req, res, next) => {
+  if (error.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "Некорректный формат JSON." });
+  }
+  if (error.status === 413) {
+    return res.status(413).json({ error: "Слишком большой запрос." });
+  }
+  next(error);
+});
+
+app.post("/api/applications", async (req, res) => {
+  const data = req.body;
+  if (!data || Array.isArray(data)) {
+    return res.status(400).json({ error: "Отправьте заявку в формате JSON." });
+  }
+
+  const fields = ["company", "name", "phone", "email", "type", "volume", "message"];
+  for (const field of fields) {
+    if (data[field] !== undefined && typeof data[field] !== "string") {
+      return res.status(400).json({ error: "Поля заявки должны быть строками." });
+    }
+  }
+
+  const company = data.company?.trim();
+  const name = data.name?.trim();
+  const phone = data.phone?.replace(/[\s()-]/g, "");
+  const email = data.email?.trim() || null;
+  const message = data.message?.trim() || null;
+
+  if (!company || company.length > 150) {
+    return res.status(400).json({ error: "Укажите компанию (до 150 символов)." });
+  }
+  if (!name || name.length > 100) {
+    return res.status(400).json({ error: "Укажите имя (до 100 символов)." });
+  }
+  if (!phone || !/^(?:\+7|8)\d{10}$/.test(phone)) {
+    return res.status(400).json({ error: "Введите телефон в формате +7 700 000 00 00." });
+  }
+  if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    return res.status(400).json({ error: "Проверьте адрес электронной почты." });
+  }
+  if (!businessTypes.includes(data.type) || !monthlyVolumes.includes(data.volume)) {
+    return res.status(400).json({ error: "Выберите тип бизнеса и объём в месяц." });
+  }
+  if (message && message.length > 300) {
+    return res.status(400).json({ error: "Сообщение должно быть не длиннее 300 символов." });
+  }
+
+  try {
+    const result = await pool.query(
+      "INSERT INTO applications (company, name, phone, email, type, volume, message) " +
+      "VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
+      [company, name, phone, email, data.type, data.volume, message]
+    );
+    res.status(201).json({ id: result.rows[0].id });
+  } catch (error) {
+    console.error("Failed to save application:", error.message);
+    res.status(500).json({ error: "Не удалось сохранить заявку." });
+  }
+});
+
 async function start() {
   try {
     const result = await pool.query("SELECT COUNT(*) AS total FROM products");
