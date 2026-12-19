@@ -5,6 +5,8 @@ const emptyMessage = document.querySelector("#cards-empty");
 const searchInput = document.querySelector("#search");
 const filterButtons = document.querySelectorAll("[data-brand-filter]");
 
+const catalogStatus = document.querySelector("#catalog-status");
+let items = null;
 let currentBrand = "all";
 
 // создает одну карточку
@@ -39,6 +41,8 @@ function createCard(item) {
 
 // фильтр
 function renderCards() {
+  if (items === null) return;
+
   const search = searchInput.value.trim().toLowerCase();
   cards.textContent = "";
   let count = 0;
@@ -73,4 +77,29 @@ for (let i = 0; i < filterButtons.length; i++) {
 
 searchInput.addEventListener("input", renderCards);
 
-renderCards();
+async function loadProducts() {
+  try {
+    const response = await fetch("/api/products", {
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+
+    const products = await response.json();
+    if (!Array.isArray(products)) throw new Error("Invalid product list");
+
+    if (products.length === 0) {
+      catalogStatus.textContent = "В каталоге пока нет видеокарт.";
+      return;
+    }
+
+    items = products;
+    renderCards();
+    catalogStatus.hidden = true;
+  } catch (error) {
+    items = null;
+    cards.replaceChildren();
+    catalogStatus.textContent = "Не удалось загрузить каталог. Обновите страницу, чтобы повторить попытку.";
+  }
+}
+
+loadProducts();

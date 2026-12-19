@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/catalog.css">
     <script src="js/common.js" defer></script>
-    <script src="js/data.js" defer></script>
     <script src="js/catalog.js" defer></script>
     <title>RenderX - онлайн магазин видеокарт | Каталог</title>
 </head>
@@ -54,9 +53,9 @@
 
         </div>
 
-        <!-- Карточки создаёт js/catalog.js из массива в js/data.js -->
+        <p class="cards-empty" id="catalog-status" role="status">Загрузка каталога…</p>
         <div class="cards" id="cards"></div>
-        <p class="cards-empty" id="cards-empty" hidden>Ничего не найдено. Попробуйте изменить запрос или фильтр.</p>
+        <p class="cards-empty" id="cards-empty" role="status" hidden>Ничего не найдено. Попробуйте изменить запрос или фильтр.</p>
       </div>
     </section>
 </main>
