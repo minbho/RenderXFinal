@@ -48,6 +48,20 @@ app.use((error, req, res, next) => {
   next(error);
 });
 
+app.get("/api/applications", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const result = await pool.query(
+      "SELECT id, company, name, phone, email, type, volume, message, created_at " +
+      "FROM applications ORDER BY created_at DESC, id DESC"
+    );
+    res.status(200).json(result.rows);
+  } catch (error) {
+    console.error("Failed to load applications:", error.message);
+    res.status(500).json({ error: "Не удалось загрузить заявки." });
+  }
+});
+
 app.post("/api/applications", async (req, res) => {
   const data = req.body;
   if (!data || Array.isArray(data)) {
