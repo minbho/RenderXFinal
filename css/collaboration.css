@@ -243,6 +243,10 @@
 }
 
 @media (max-width: 1024px) {
+  .clb-hero-text, .clb-hero-visual, .clb-field {
+    min-width: 0;
+  }
+
   .clb-section {
     padding: 72px 0;
   }
@@ -261,11 +265,39 @@
   }
 
   .clb-title {
-    font-size: 2.5rem;
+    font-size: 3.3vw;
   }
 
   .clb-card {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    align-content: start;
+    gap: 8px 14px;
     width: calc((100% - 24px) / 2);
+    padding: 24px 18px;
+  }
+
+  .clb-card-icon {
+    grid-row: span 2;
+    width: 46px;
+    height: 46px;
+    margin: 0;
+    font-size: 1.45rem;
+  }
+
+  .clb-card-title {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .clb-table th, .clb-table td {
+    white-space: normal;
+    padding: 14px 10px;
+    font-size: 0.875rem;
+  }
+
+  .clb-table .clb-bonus {
+    min-width: 0;
   }
 
   .clb-form {
@@ -275,7 +307,7 @@
 
 @media (max-width: 767px) {
   .clb-section {
-    padding: 48px 0;
+    padding: 36px 0;
   }
 
   .clb-section-title {
@@ -287,7 +319,7 @@
   }
 
   .clb-hero {
-    padding: 48px 0;
+    padding: 36px 0;
   }
 
   .clb-hero-inner {
@@ -296,7 +328,7 @@
   }
 
   .clb-title {
-    font-size: 1.75rem;
+    font-size: min(6.4vw, 1.75rem);
   }
 
   .clb-lead {
@@ -315,19 +347,36 @@
   }
 
   .clb-hero-visual img {
-    max-width: 320px;
+    max-width: min(100%, 260px);
   }
 
   .clb-cards {
-    margin-top: 24px;
+    margin-top: 20px;
+    gap: 12px;
   }
 
   .clb-card {
     width: 100%;
+    grid-template-columns: 34px 1fr;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 16px;
+  }
+
+  .clb-card-icon {
+    grid-row: auto;
+    width: 34px;
+    height: 34px;
+    font-size: 1.125rem;
+  }
+
+  .clb-card-text {
+    grid-column: 1 / -1;
+    font-size: 0.9rem;
   }
 
   .clb-form {
-    padding: 24px;
+    padding: 16px;
   }
 
   .clb-form-row {
@@ -339,7 +388,6 @@
     font-size: 1.5rem;
   }
 }
-
 /* Ошибки, счётчик, сообщение об успехе */
 
 .clb-error {
