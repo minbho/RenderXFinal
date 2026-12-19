@@ -48,6 +48,58 @@ app.use((error, req, res, next) => {
   next(error);
 });
 
+function isPositiveInteger(value) {
+  return Number.isInteger(value) && value > 0 && value <= 2147483647;
+}
+
+app.post("/api/products", async (req, res) => {
+  const data = req.body;
+  if (!data || Array.isArray(data)) {
+    return res.status(400).json({ error: "Отправьте данные видеокарты в формате JSON." });
+  }
+
+  const fields = ["name", "brand", "memory", "purpose", "image"];
+  for (const field of fields) {
+    if (typeof data[field] !== "string" || !data[field].trim() || data[field].includes("\0")) {
+      return res.status(400).json({ error: "Проверьте поле " + field + "." });
+    }
+  }
+
+  const name = data.name.trim();
+  const brand = data.brand.trim();
+  const memory = data.memory.trim();
+  const purpose = data.purpose.trim();
+  const image = data.image.trim();
+  const { price, power } = data;
+
+  if (name.length > 150 || memory.length > 60) {
+    return res.status(400).json({ error: "Название — до 150 символов, память — до 60." });
+  }
+  if (!["NVIDIA", "AMD", "Intel"].includes(brand)) {
+    return res.status(400).json({ error: "Выберите NVIDIA, AMD или Intel." });
+  }
+  const localImage = /^\/?img\/[\w .-]+\.(svg|png|jpe?g|webp|avif)$/i.test(image);
+  const webImage = /^https?:\/\//i.test(image) && URL.canParse(image);
+  if (!localImage && !webImage) {
+    return res.status(400).json({ error: "Укажите путь img/... или ссылку на изображение." });
+  }
+  if (!isPositiveInteger(price) || !isPositiveInteger(power)) {
+    return res.status(400).json({ error: "Цена и мощность должны быть положительными целыми числами." });
+  }
+
+  try {
+    const result = await pool.query(
+      "INSERT INTO products (name, brand, price, memory, power, purpose, image) " +
+      "VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *",
+      [name, brand, price, memory, power, purpose, image]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Failed to add product:", error.message);
+    res.status(500).json({ error: "Не удалось добавить видеокарту." });
+  }
+});
+
 app.get("/api/applications", async (req, res) => {
   res.set("Cache-Control", "no-store");
   try {
