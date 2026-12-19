@@ -18,6 +18,18 @@ app.get("/collaboration.html", (req, res) => {
   res.sendFile(path.join(__dirname, "collaboration.html"));
 });
 
+app.get("/api/products", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT id, name, brand, price, memory, power, purpose, image FROM products ORDER BY id"
+    );
+    res.status(200).json(result.rows);
+  } catch (error) {
+    console.error("Failed to load products:", error.message);
+    res.status(500).json({ error: "Не удалось загрузить каталог." });
+  }
+});
+
 async function start() {
   try {
     const result = await pool.query("SELECT COUNT(*) AS total FROM products");
